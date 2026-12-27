@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#08070a" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4f1f2" media="(prefers-color-scheme: light)" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="TAMILAN" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>TAMILAN PRO — Customer Console</title>
+    <meta
+      name="description"
+      content="TAMILAN PRO customer portal for live functions, custom skins, and fast VPN server setup."
+    />
+    <meta property="og:title" content="TAMILAN PRO — Customer Console" />
+    <meta
+      property="og:description"
+      content="Access-key management console, admin control panel, and single-file PHP portal builder for TAMILAN."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        // Universal polyfills for older Android WebViews, iOS 12-15 Safari, Samsung/Mi/UC/Opera browsers
+        if (typeof globalThis === 'undefined') { window.globalThis = window; }
+        if (!Object.hasOwn) {
+          Object.hasOwn = function (o, p) { return Object.prototype.hasOwnProperty.call(o, p); };
+        }
+        if (!Array.prototype.at) {
+          Array.prototype.at = function (n) {
+            n = Math.trunc(n) || 0;
+            if (n < 0) n += this.length;
+            return n < 0 || n >= this.length ? undefined : this[n];
+          };
+        }
+        if (!String.prototype.replaceAll) {
+          String.prototype.replaceAll = function (s, r) {
+            return this.split(String(s)).join(String(r));
+          };
+        }
+        try {
+          if (typeof crypto !== 'undefined' && !crypto.randomUUID) {
+            crypto.randomUUID = function () {
+              return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+                var r = (Math.random() * 16) | 0;
+                return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+              });
+            };
+          }
+        } catch (e) {}
+
+        // If stale SW cache blocks loading on a phone browser, auto-clear and show recovery button
+        window.__TAMILAN_MOUNTED = false;
+        window.setTimeout(function () {
+          if (window.__TAMILAN_MOUNTED) return;
+          var box = document.getElementById('tamilan-boot-fallback');
+          if (box) {
+            box.style.display = 'block';
+          }
+        }, 6500);
+
+        window.__tamilanHardRefresh = function () {
+          try {
+            if ('serviceWorker' in navigator) {
+              navigator.serviceWorker.getRegistrations().then(function (regs) {
+                for (var i = 0; i < regs.length; i++) regs[i].unregister();
+              });
+            }
+            if ('caches' in window) {
+              caches.keys().then(function (keys) {
+                for (var i = 0; i < keys.length; i++) caches.delete(keys[i]);
+              });
+            }
+          } catch (e) {}
+          var sep = location.search ? '&' : '?';
+          location.replace(location.pathname + location.search + sep + 'v=' + Date.now());
+        };
+      })();
+    </script>
+  </head>
+  <body class="antialiased" style="background:#08070a;color:#f4f4f5;">
+    <div id="root">
+      <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,-apple-system,sans-serif;text-align:center;">
+        <div style="max-width:340px;width:100%;">
+          <div style="font-weight:800;font-size:20px;letter-spacing:0.06em;color:#ffffff;">
+            TAMILAN <span style="color:#ef4444;">PRO</span>
+          </div>
+          <p style="margin-top:8px;font-size:12px;color:#a1a1aa;">Loading portal...</p>
+          <div id="tamilan-boot-fallback" style="display:none;margin-top:18px;padding:16px;border-radius:16px;border:1px solid rgba(239,68,68,0.4);background:#141016;">
+            <p style="font-size:12px;color:#fca5a5;margin:0 0 12px 0;">
+              Slow network or old browser cache detected. Tap below to open cleanly.
+            </p>
+            <button type="button" onclick="window.__tamilanHardRefresh()" style="width:100%;padding:12px 16px;border:0;border-radius:12px;background:#dc2626;color:#fff;font-weight:700;font-size:13px;cursor:pointer;">
+              Reload TAMILAN PRO
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <noscript>
+      <div style="padding:20px;text-align:center;background:#141016;color:#fff;font-family:system-ui,sans-serif;">
+        JavaScript is turned off in this browser. Please enable JavaScript or open this link in Chrome / Safari.
+      </div>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,189 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Outfit', system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --accent-a: #dc2626;
+    --accent-b: #ef4444;
+    --accent-c: #f97316;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overscroll-behavior-y: contain;
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    min-height: 100dvh;
+    overscroll-behavior-y: contain;
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.console-top-glow {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    #b91c1c 18%,
+    #ef4444 48%,
+    #f97316 74%,
+    transparent 100%
+  );
+}
+
+.console-progress-edge {
+  background: linear-gradient(
+    90deg,
+    #f97316 0%,
+    #ef4444 55%,
+    #dc2626 100%
+  );
+}
+
+.crimson-cta {
+  background: linear-gradient(95deg, #f97316 0%, #ef4444 52%, #dc2626 100%);
+}
+
+.crimson-cta:hover {
+  background: linear-gradient(95deg, #ea580c 0%, #dc2626 52%, #b91c1c 100%);
+}
+
+.crimson-fab {
+  background: linear-gradient(155deg, #f97316 0%, #ef4444 46%, #b91c1c 100%);
+  box-shadow:
+    0 10px 28px rgba(220, 38, 38, 0.45),
+    0 0 0 5px rgba(239, 68, 68, 0.14);
+}
+
+.crimson-fab:hover {
+  background: linear-gradient(155deg, #fb923c 0%, #f43f5e 46%, #dc2626 100%);
+}
+
+.crimson-text-gradient {
+  background: linear-gradient(90deg, #f97316 0%, #ef4444 55%, #fb7185 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Keep violet-cta alias mapped to crimson for any legacy button */
+.violet-cta {
+  background: linear-gradient(95deg, #f97316 0%, #ef4444 52%, #dc2626 100%);
+}
+.violet-cta:hover {
+  background: linear-gradient(95deg, #ea580c 0%, #dc2626 52%, #b91c1c 100%);
+}
+
+/* Editable Switch Button Design (OFF / ON / Touch Active) */
+.tamilan-switch-btn {
+  transition: transform 120ms ease, background 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+.tamilan-switch-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.tamilan-switch-btn[data-state="on"] {
+  border-color: rgba(248, 113, 113, 0.75);
+  background: linear-gradient(90deg, #f59e0b 0%, #ef4444 50%, #e11d48 100%);
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.45);
+}
+
+/* Cross-browser touch-friendly range slider for iOS & Android */
+.crimson-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background: #272733;
+  outline: none;
+  touch-action: pan-y;
+}
+
+html:not(.dark) .crimson-range {
+  background: #e4e4e7;
+}
+
+.crimson-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #14141b;
+  border: 2.5px solid #f59e0b;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.28);
+  cursor: pointer;
+}
+
+html:not(.dark) .crimson-range::-webkit-slider-thumb {
+  background: #ffffff;
+  border: 2.5px solid #dc2626;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.35);
+}
+
+.crimson-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #14141b;
+  border: 2.5px solid #f59e0b;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.28);
+  cursor: pointer;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.safe-pt {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+.safe-pb {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

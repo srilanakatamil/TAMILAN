@@ -1,0 +1,247 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==================== PRIMITIVES ====================
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidKeyCode(code) {
+      return code is string && code.size() >= 4 && code.size() <= 64 && code.matches('^[A-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email is string
+        && request.auth.token.email == 'thineshthanush@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin()
+        || (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || data[field] == null || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalNumber(data, field) {
+      return !(field in data) || data[field] == null || data[field] is number;
+    }
+
+    function isOptionalMap(data, field) {
+      return !(field in data) || data[field] == null || data[field] is map;
+    }
+
+    // ==================== VALIDATION BLUEPRINTS ====================
+    function isValidAdminUser(data, adminId) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'role', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == adminId
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 254
+        && data.role is string && data.role == 'admin'
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPortalConfig(data) {
+      return data.keys().hasAll([
+          'brandPrimary', 'brandAccent', 'editionLabel', 'footerLabel',
+          'happProfileName', 'happSchemeTemplate', 'customHappLink',
+          'enforceDeviceLock', 'updateVersion', 'updateTitle',
+          'updateNote', 'updateCode', 'servers', 'options', 'resources',
+          'ownerUid', 'createdAt', 'updatedAt', 'updatedAtMs'
+        ])
+        && data.keys().hasOnly([
+          'brandPrimary', 'brandAccent', 'editionLabel', 'footerLabel',
+          'happProfileName', 'happSchemeTemplate', 'customHappLink',
+          'enforceDeviceLock', 'updateVersion', 'updateTitle',
+          'updateNote', 'updateCode', 'servers', 'options', 'resources',
+          'ownerUid', 'createdAt', 'updatedAt', 'updatedAtMs'
+        ])
+        && data.brandPrimary is string && data.brandPrimary.size() >= 1 && data.brandPrimary.size() <= 40
+        && data.brandAccent is string && data.brandAccent.size() <= 40
+        && data.editionLabel is string && data.editionLabel.size() <= 40
+        && data.footerLabel is string && data.footerLabel.size() <= 120
+        && data.happProfileName is string && data.happProfileName.size() >= 1 && data.happProfileName.size() <= 64
+        && data.happSchemeTemplate is string && data.happSchemeTemplate.size() >= 1 && data.happSchemeTemplate.size() <= 256
+        && data.customHappLink is string && data.customHappLink.size() <= 4096
+        && data.enforceDeviceLock is bool
+        && data.updateVersion is string && data.updateVersion.size() <= 32
+        && data.updateTitle is string && data.updateTitle.size() <= 120
+        && data.updateNote is string && data.updateNote.size() <= 500
+        && data.updateCode is string && data.updateCode.size() <= 4000
+        && data.servers is list && data.servers.size() <= 30 && (data.servers.size() == 0 || data.servers[0] is map)
+        && data.options is list && data.options.size() <= 40 && (data.options.size() == 0 || data.options[0] is map)
+        && data.resources is list && data.resources.size() <= 40 && (data.resources.size() == 0 || data.resources[0] is map)
+        && isValidId(data.ownerUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.updatedAtMs is number;
+    }
+
+    function isValidAccessKey(data, keyCode) {
+      return data.keys().hasAll([
+          'id', 'key', 'planName', 'platform', 'state',
+          'createdAtMs', 'boundDevices', 'note', 'headshotRate',
+          'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'key', 'planName', 'platform', 'state',
+          'createdAtMs', 'expiresAtMs', 'maxDevices',
+          'boundDevices', 'boundDeviceId', 'boundDeviceLabel',
+          'boundAtMs', 'lastSignInAtMs', 'note',
+          'selectedServerId', 'selectedDeviceOs', 'selectedClientApp',
+          'connectedAtMs', 'headshotRate', 'selectedSkinId',
+          'aimbotState', 'optionOverrides',
+          'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidKeyCode(data.key)
+        && data.key == keyCode
+        && data.planName is string && data.planName.size() >= 1 && data.planName.size() <= 64
+        && data.platform is string && data.platform in ['iOS', 'Android', 'iOS & Android', 'All Devices', 'Universal']
+        && data.state is string && data.state in ['active', 'paused', 'revoked']
+        && data.createdAtMs is number
+        && isOptionalNumber(data, 'expiresAtMs')
+        && (!('maxDevices' in data) || data.maxDevices == null || (data.maxDevices is number && data.maxDevices >= 1 && data.maxDevices <= 10000))
+        && data.boundDevices is list && data.boundDevices.size() <= 50 && (data.boundDevices.size() == 0 || data.boundDevices[0] is map)
+        && isOptionalString(data, 'boundDeviceId', 128)
+        && isOptionalString(data, 'boundDeviceLabel', 128)
+        && isOptionalNumber(data, 'boundAtMs')
+        && isOptionalNumber(data, 'lastSignInAtMs')
+        && data.note is string && data.note.size() <= 240
+        && isOptionalString(data, 'selectedServerId', 128)
+        && isOptionalString(data, 'selectedDeviceOs', 16)
+        && isOptionalString(data, 'selectedClientApp', 32)
+        && isOptionalNumber(data, 'connectedAtMs')
+        && data.headshotRate is number && data.headshotRate >= 0 && data.headshotRate <= 100
+        && isOptionalString(data, 'selectedSkinId', 64)
+        && isOptionalMap(data, 'aimbotState')
+        && isOptionalMap(data, 'optionOverrides')
+        && isValidId(data.ownerUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ==================== /admins/{adminId} ====================
+    match /admins/{adminId} {
+      allow get: if isVerifiedUser()
+        && isValidId(adminId)
+        && (request.auth.uid == adminId || isAdmin());
+
+      allow list: if isBootstrappedAdmin();
+
+      allow create: if isBootstrappedAdmin()
+        && isValidId(adminId)
+        && isValidAdminUser(incoming(), adminId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isBootstrappedAdmin()
+        && isValidId(adminId)
+        && isValidAdminUser(incoming(), adminId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt']);
+
+      allow delete: if isBootstrappedAdmin() && isValidId(adminId);
+    }
+
+    // ==================== /portal/{configId} ====================
+    match /portal/{configId} {
+      allow get: if configId == 'config';
+
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && configId == 'config'
+        && isValidPortalConfig(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isVerifiedUser()
+        && configId == 'config'
+        && isValidPortalConfig(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'brandPrimary', 'brandAccent', 'editionLabel', 'footerLabel',
+          'happProfileName', 'happSchemeTemplate', 'customHappLink',
+          'enforceDeviceLock', 'updateVersion', 'updateTitle',
+          'updateNote', 'updateCode', 'servers', 'options', 'resources',
+          'updatedAt', 'updatedAtMs'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // ==================== /access_keys/{keyCode} ====================
+    match /access_keys/{keyCode} {
+      allow get: if isValidKeyCode(keyCode);
+
+      allow list: if isVerifiedUser() && isAdmin();
+
+      allow create: if isVerifiedUser()
+        && isValidKeyCode(keyCode)
+        && isValidAccessKey(incoming(), keyCode)
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isVerifiedUser()
+        && isValidKeyCode(keyCode)
+        && isValidAccessKey(incoming(), keyCode)
+        && incoming().id == existing().id
+        && incoming().key == existing().key
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().createdAtMs == existing().createdAtMs
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'planName', 'platform', 'state', 'expiresAtMs', 'maxDevices',
+            'boundDevices', 'boundDeviceId', 'boundDeviceLabel',
+            'boundAtMs', 'lastSignInAtMs', 'note',
+            'selectedServerId', 'selectedDeviceOs', 'selectedClientApp',
+            'connectedAtMs', 'headshotRate', 'selectedSkinId',
+            'aimbotState', 'optionOverrides', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidKeyCode(keyCode)
+        && isAdmin();
+    }
+  }
+}

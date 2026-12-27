@@ -1,0 +1,292 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized TAMILAN PRO administrator account stored in the isolated admins registry.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication UID of the admin user.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified administrator email address.",
+          "minLength": 5,
+          "maxLength": 254
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "RBAC role identifier.",
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin record was last updated."
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt", "updatedAt"]
+    },
+    "PortalPublicConfig": {
+      "title": "PortalPublicConfig",
+      "description": "Public non-secret TAMILAN PRO portal settings, server nodes, console options, and resources synced live to all devices.",
+      "type": "object",
+      "properties": {
+        "brandPrimary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "brandAccent": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "editionLabel": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "footerLabel": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "happProfileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "happSchemeTemplate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "customHappLink": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4096
+        },
+        "enforceDeviceLock": {
+          "type": "boolean"
+        },
+        "updateVersion": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32
+        },
+        "updateTitle": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "updateNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "updateCode": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4000
+        },
+        "servers": {
+          "type": "array",
+          "description": "Bounded list of up to 30 server nodes."
+        },
+        "options": {
+          "type": "array",
+          "description": "Bounded list of up to 40 console options."
+        },
+        "resources": {
+          "type": "array",
+          "description": "Bounded list of up to 40 portal resources."
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAtMs": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "brandPrimary",
+        "brandAccent",
+        "editionLabel",
+        "footerLabel",
+        "happProfileName",
+        "happSchemeTemplate",
+        "customHappLink",
+        "enforceDeviceLock",
+        "updateVersion",
+        "updateTitle",
+        "updateNote",
+        "updateCode",
+        "servers",
+        "options",
+        "resources",
+        "ownerUid",
+        "createdAt",
+        "updatedAt",
+        "updatedAtMs"
+      ]
+    },
+    "AccessKeyDoc": {
+      "title": "AccessKeyDoc",
+      "description": "Issued TAMILAN PRO customer access key record stored by normalized uppercase keyCode.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "planName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["iOS", "Android", "iOS & Android", "All Devices", "Universal"],
+          "maxLength": 24
+        },
+        "state": {
+          "type": "string",
+          "enum": ["active", "paused", "revoked"],
+          "maxLength": 16
+        },
+        "createdAtMs": {
+          "type": "number"
+        },
+        "expiresAtMs": {
+          "type": "number"
+        },
+        "maxDevices": {
+          "type": "number"
+        },
+        "boundDevices": {
+          "type": "array",
+          "description": "Bounded list of up to 50 bound device entries."
+        },
+        "boundDeviceId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "boundDeviceLabel": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "boundAtMs": {
+          "type": "number"
+        },
+        "lastSignInAtMs": {
+          "type": "number"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "selectedServerId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "selectedDeviceOs": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "selectedClientApp": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "connectedAtMs": {
+          "type": "number"
+        },
+        "headshotRate": {
+          "type": "number"
+        },
+        "selectedSkinId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "aimbotState": {
+          "type": "object"
+        },
+        "optionOverrides": {
+          "type": "object"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "key",
+        "planName",
+        "platform",
+        "state",
+        "createdAtMs",
+        "boundDevices",
+        "note",
+        "headshotRate",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Isolated RBAC administrator registry containing admin email PII."
+    },
+    "/portal/{configId}": {
+      "schema": { "$ref": "#/entities/PortalPublicConfig" },
+      "description": "Public non-secret TAMILAN PRO portal configuration document (configId = 'config')."
+    },
+    "/access_keys/{keyCode}": {
+      "schema": { "$ref": "#/entities/AccessKeyDoc" },
+      "description": "Access key records keyed by normalized uppercase keyCode for single-document verification without public listing."
+    }
+  }
+}

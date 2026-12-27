@@ -1,0 +1,6 @@
+{
+  "name": "TAMILAN Console & Admin Control",
+  "description": "Access-key management console, admin control panel, and single-file PHP portal builder for TAMILAN.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
